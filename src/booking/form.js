@@ -96,9 +96,10 @@ export function initBookingForm(form) {
   store.subscribe((state) => {
     slotGrid.querySelectorAll('.slot-pill').forEach((pill) => {
       const past = state.date ? isSlotPast(state.date, pill.dataset.slot) : false;
-      pill.disabled = past;
+      const booked = 'booked' in pill.dataset;
+      pill.disabled = past || booked;
       pill.setAttribute('aria-pressed', String(pill.dataset.slot === state.slot));
-      pill.title = past ? 'This time has already passed today' : '';
+      pill.title = booked ? 'Already booked' : past ? 'This time has already passed today' : '';
     });
     if (state.slot && state.date && isSlotPast(state.date, state.slot)) {
       store.set({ slot: '' });

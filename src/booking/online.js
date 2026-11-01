@@ -2,27 +2,49 @@ import { caredeskEnabled, caredeskFetch, formatPaise, slotLabel } from './carede
 import { slotToMinutes } from '../data/slots.js';
 
 const AFTERNOON_FROM = 14 * 60;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-function renderLiveSlots(grid, slots) {
-  if (slots.length === 0) {
-    grid.innerHTML = '<p class="rounded-xl bg-blush px-4 py-3 text-sm text-ink/70">No free slots on this day. Please pick another date or doctor.</p>';
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function renderLiveSlots(grid, slots, booked) {
+  const all = [...slots.map((s) => ({ ...s, open: true })), ...booked.map((iso) => ({ startsAt: iso, label: slotLabel(iso), open: false }))].sort(
+    (a, b) => a.startsAt.localeCompare(b.startsAt),
+  );
+  if (all.length === 0) {
+    grid.innerHTML = '<p class="rounded-xl bg-blush px-4 py-3 text-sm text-ink/70">The doctor has no OP on this day. Please pick another date or doctor.</p>';
     return;
   }
+  const summary =
+    slots.length === 0
+      ? '<p class="rounded-xl bg-blush px-4 py-3 text-sm font-medium text-maroon">All slots are booked on this day. Please pick another date or doctor.</p>'
+      : `<p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/70" aria-live="polite">
+          <span class="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700 ring-1 ring-emerald-200">${plural(slots.length, 'slot')} open</span>
+          <span>of ${all.length}${booked.length ? ` · ${booked.length} already booked` : ''}</span>
+        </p>`;
   const groups = [
-    { label: 'Morning', items: slots.filter((s) => slotToMinutes(s.label) < AFTERNOON_FROM) },
-    { label: 'Afternoon & evening', items: slots.filter((s) => slotToMinutes(s.label) >= AFTERNOON_FROM) },
+    { label: 'Morning', items: all.filter((s) => slotToMinutes(s.label) < AFTERNOON_FROM) },
+    { label: 'Afternoon & evening', items: all.filter((s) => slotToMinutes(s.label) >= AFTERNOON_FROM) },
   ].filter((g) => g.items.length);
-  grid.innerHTML = groups
-    .map(
-      (g) => `
+  grid.innerHTML =
+    summary +
+    groups
+      .map((g) => {
+        const open = g.items.filter((s) => s.open).length;
+        return `
       <div>
-        <p class="mb-2 text-sm font-medium text-ink/60">${g.label}</p>
+        <p class="mb-2 text-sm font-medium text-ink/60">${g.label} <span class="font-normal text-ink/45">· ${open ? `${open} open` : 'full'}</span></p>
         <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
-          ${g.items.map((s) => `<button type="button" class="slot-pill" data-slot="${s.label}" aria-pressed="false">${s.label}</button>`).join('')}
+          ${g.items
+            .map((s) =>
+              s.open
+                ? `<button type="button" class="slot-pill" data-slot="${s.label}" aria-pressed="false">${s.label}</button>`
+                : `<button type="button" class="slot-pill" data-slot="${s.label}" data-booked disabled aria-pressed="false" title="Already booked" aria-label="${s.label}, already booked">${s.label}</button>`,
+            )
+            .join('')}
         </div>
-      </div>`,
-    )
-    .join('');
+      </div>`;
+      })
+      .join('');
 }
 
 /**
@@ -51,7 +73,7 @@ export async function initOnlineBooking(form, store, { showErrors, validateBooki
 
   doctorSelect.innerHTML =
     '<option value="">Choose a doctor</option>' +
-    info.doctors.map((d) => `<option value="${d.id}">${d.name}${d.specialty ? ` — ${d.specialty}` : ''}</option>`).join('');
+    info.doctors.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}${d.specialty ? ` — ${esc(d.specialty)}` : ''}</option>`).join('');
   doctorField.hidden = false;
   // "Book with Dr X" on the Doctors page links here with ?doctor=
   const wanted = new URLSearchParams(window.location.search).get('doctor');
@@ -93,13 +115,13 @@ export async function initOnlineBooking(form, store, { showErrors, validateBooki
       if (loadedFor !== key) return;
       const slots = data.slots.map((s) => ({ ...s, label: slotLabel(s.startsAt) }));
       live = new Map(slots.map((s) => [s.label, s]));
-      renderLiveSlots(grid, slots);
+      renderLiveSlots(grid, slots, data.booked ?? []);
       if (!live.has(store.get().slot)) store.set({ slot: '' });
       else store.set({});
     } catch (e) {
       if (loadedFor !== key) return;
       loadedFor = '';
-      grid.innerHTML = `<p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">${e.message}</p>`;
+      grid.innerHTML = `<p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">${esc(e.message)}</p>`;
     }
   }
 
