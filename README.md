@@ -59,3 +59,10 @@ SITE_URL=https://example.com npm run build
 3. `sendConfirmationWhatsApp()` (WhatsApp Business API / Twilio)
 
 These need a backend (e.g. serverless functions) to keep API secrets off the client.
+
+## Pick up here
+_Written 28 December 2026. Branch states are from that day._
+
+- **Where it stands:** booking and paying online through CareDesk, with its doctors, timings and open slots, is in `main` (PR #5). It switches on only when `PUBLIC_CAREDESK_URL` is set on Netlify; otherwise the WhatsApp-only form is unchanged.
+- **Next:** make one test booking on the live site through to CareDesk.
+- **Related:** CareDesk is `health-care-desk`.
