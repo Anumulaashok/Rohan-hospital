@@ -59,3 +59,10 @@ SITE_URL=https://example.com npm run build
 3. `sendConfirmationWhatsApp()` (WhatsApp Business API / Twilio)
 
 These need a backend (e.g. serverless functions) to keep API secrets off the client.
+
+## Pick up here
+_Written 28 December 2026. Branch states are from that day._
+
+- **Where it stands:** `feature/caredesk-booking-sync` (3 commits, 1 behind `main`) books and pays online through CareDesk and shows its doctors, timings and open slots.
+- **Next:** make one test booking from the website to CareDesk, then merge.
+- **Related:** CareDesk is `health-care-desk`.
