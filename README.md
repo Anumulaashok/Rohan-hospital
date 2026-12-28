@@ -63,6 +63,6 @@ These need a backend (e.g. serverless functions) to keep API secrets off the cli
 ## Pick up here
 _Written 28 December 2026. Branch states are from that day._
 
-- **Where it stands:** `feature/caredesk-booking-sync` (3 commits, 1 behind `main`) books and pays online through CareDesk and shows its doctors, timings and open slots.
-- **Next:** make one test booking from the website to CareDesk, then merge.
+- **Where it stands:** booking and paying online through CareDesk, with its doctors, timings and open slots, is in `main` (PR #5). It switches on only when `PUBLIC_CAREDESK_URL` is set on Netlify; otherwise the WhatsApp-only form is unchanged.
+- **Next:** make one test booking on the live site through to CareDesk.
 - **Related:** CareDesk is `health-care-desk`.

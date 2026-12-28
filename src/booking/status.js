@@ -27,7 +27,7 @@ function render(el, b, token) {
 
   if (b.status === 'paid') {
     el.innerHTML = `${head(`Your slot is booked${b.patientFirstName ? `, ${esc(b.patientFirstName)}` : ''} ✓`, 'text-emerald-700')}
-      <p class="mt-3 rounded-xl bg-emerald-50 px-4 py-3 font-medium text-emerald-800">Please reach ${b.arriveEarlyMinutes} minutes early to avoid any inconvenience.</p>
+      <p class="mt-3 rounded-xl bg-emerald-50 px-4 py-3 font-medium text-emerald-800">Please reach ${Number(b.arriveEarlyMinutes) || 30} minutes early to avoid any inconvenience.</p>
       ${summary(b)}
       <p class="mt-5 text-sm text-ink/60">${b.whatsappConfirmation ? 'A confirmation is on its way to your WhatsApp. ' : ''}Show this page or your payment receipt at the reception desk.</p>`;
     return 'done';
